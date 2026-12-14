@@ -128,12 +128,15 @@ async function gerarDashboard($: EngineInterface): Promise<string> {
   await $.fs.write(DASHBOARD, montarDashboard(template, regs, projeto, cwd, new Date(await $.clock.now()).toISOString()))
   const caminho = `${cwd}/${DASHBOARD}`
   const { platform } = await $.session.info()
+  // O abridor roda solto, em segundo plano, com a saída descartada: senão o
+  // $.process.run espera o navegador (o Firefox herda a saída do xdg-open) e o
+  // clique fica parado até o timeout.
+  const abridor = platform === 'macos' ? 'open' : platform === 'wsl' ? 'wslview' : 'xdg-open'
   const abrir =
-    platform === 'macos' ? ['open', caminho]
-    : platform === 'windows' ? ['cmd', '/c', 'start', '', caminho]
-    : platform === 'wsl' ? ['wslview', caminho]
-    : ['xdg-open', caminho]
-  const aberto = await $.process.run(abrir, { timeoutMs: 10000 }).then(r => r.exitCode === 0).catch(() => false)
+    platform === 'windows'
+      ? ['cmd', '/c', 'start', '', caminho]
+      : ['sh', '-c', `command -v ${abridor} >/dev/null && (${abridor} "$1" >/dev/null 2>&1 &)`, 'sh', caminho]
+  const aberto = await $.process.run(abrir, { timeoutMs: 5000 }).then(r => r.exitCode === 0).catch(() => false)
   return aberto
     ? `Dashboard aberto no navegador (${DASHBOARD}, ${regs.length} prompts de ${new Set(regs.map(r => r.projeto)).size} projetos).`
     : `Dashboard gerado em ${caminho}. Abra o arquivo no navegador.`

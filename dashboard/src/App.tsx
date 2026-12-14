@@ -221,10 +221,12 @@ function VisaoGeral({ regs }: { regs: Registro[] }) {
   }, [regs])
 
   const elenco = ORDEM_FAMILIAS.map(f => {
-    const rs = prompts.filter(r => familiaDe(r.model) === f)
-    const tokens = regs.filter(r => familiaDe(r.model) === f).reduce((n, r) => n + totalRegistro(r), 0)
-    const versoes = [...new Set(rs.map(r => modelo(r.model)))]
-    return { familia: f, ...FAMILIAS[f], prompts: rs.length, tokens, versoes }
+    // Tokens e "usado" vêm de todos os registros do modelo, avisos do sistema
+    // inclusive; a contagem de prompts mostra só os que a pessoa escreveu.
+    const doModelo = regs.filter(r => familiaDe(r.model) === f)
+    const tokens = doModelo.reduce((n, r) => n + totalRegistro(r), 0)
+    const versoes = [...new Set(doModelo.map(r => modelo(r.model)))]
+    return { familia: f, ...FAMILIAS[f], prompts: doModelo.filter(r => !ehComando(r)).length, tokens, versoes, usado: doModelo.length > 0 }
   })
   const porModo = contar(regs, r => modo(r.mode), false)
   const ORD = ['low', 'medium', 'high', 'xhigh', 'max']
@@ -284,10 +286,10 @@ function VisaoGeral({ regs }: { regs: Registro[] }) {
       <Painel titulo="O elenco" descricao="Cada modelo da família Claude, do mais capaz ao mais ágil, e o quanto trabalhou aqui.">
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {elenco.map(m => (
-            <li key={m.familia} className={cn('rounded-lg border border-border bg-surface-2/60 p-4', !m.prompts && 'opacity-70')}>
+            <li key={m.familia} className={cn('rounded-lg border border-border bg-surface-2/60 p-4', !m.usado && 'opacity-70')}>
               <div className="flex items-end gap-3">
                 <div className="grid h-16 w-16 shrink-0 place-items-end justify-center rounded-md bg-surface">
-                  <Clawd familia={m.familia} apagado={!m.prompts} parado={!m.prompts} className="mb-1" style={{ width: `${m.escala * 56}px` }} />
+                  <Clawd familia={m.familia} apagado={!m.usado} parado={!m.usado} className="mb-1" style={{ width: `${m.escala * 56}px` }} />
                 </div>
                 <div className="min-w-0">
                   <div className="text-base leading-tight font-semibold">{m.nome}</div>
@@ -296,8 +298,8 @@ function VisaoGeral({ regs }: { regs: Registro[] }) {
               </div>
               <p className="mt-3 text-[13px] leading-snug text-muted-foreground">{m.lore}</p>
               <div className="mt-3 flex items-baseline justify-between gap-2 text-sm">
-                <span className="tnum font-semibold">{m.prompts ? `${comp(m.tokens)} tokens` : 'Não usado'}</span>
-                {m.prompts > 0 && <span className="tnum text-xs text-muted-foreground">{fmt(m.prompts)} prompts · {pct(m.tokens, total)}</span>}
+                <span className="tnum font-semibold">{m.usado ? `${comp(m.tokens)} tokens` : 'Não usado'}</span>
+                {m.usado && <span className="tnum text-xs text-muted-foreground">{m.prompts ? `${fmt(m.prompts)} prompts · ` : ""}{pct(m.tokens, total)}</span>}
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div className="h-full rounded-full bg-primary" style={{ width: pct(m.tokens, total).replace(',', '.') }} />
@@ -328,16 +330,16 @@ function VisaoGeral({ regs }: { regs: Registro[] }) {
 }
 
 /** Os quatro Clawds no palco pontilhado, do mais capaz ao mais ágil. */
-function Palco({ elenco, total }: { elenco: { familia: (typeof ORDEM_FAMILIAS)[number]; nome: string; escala: number; prompts: number; tokens: number }[]; total: number }) {
+function Palco({ elenco, total }: { elenco: { familia: (typeof ORDEM_FAMILIAS)[number]; nome: string; escala: number; prompts: number; tokens: number; usado: boolean }[]; total: number }) {
   return (
     <div className="palco relative flex items-end justify-center gap-3 border-t border-border bg-primary-soft/40 px-4 pt-10 pb-6 sm:gap-6 lg:border-t-0 lg:border-l">
       {elenco.map(m => (
         <figure key={m.familia} className="flex min-w-0 flex-col items-center gap-2">
-          <Clawd familia={m.familia} apagado={!m.prompts} parado={!m.prompts} style={{ width: `calc(${m.escala} * min(116px, 17vw))` }} />
+          <Clawd familia={m.familia} apagado={!m.usado} parado={!m.usado} style={{ width: `calc(${m.escala} * min(116px, 17vw))` }} />
           <div className="h-1 w-[80%] rounded-full bg-foreground/10" aria-hidden />
           <figcaption className="text-center">
             <div className="text-sm font-semibold">{m.nome}</div>
-            <div className="tnum text-[11px] text-muted-foreground">{m.prompts ? pct(m.tokens, total) : '—'}</div>
+            <div className="tnum text-[11px] text-muted-foreground">{m.usado ? pct(m.tokens, total) : '—'}</div>
           </figcaption>
         </figure>
       ))}
@@ -451,7 +453,7 @@ function Prompts({ regs, todos, sessoes }: { regs: Registro[]; todos: Registro[]
         </Select>
         <label className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm text-muted-foreground select-none">
           <input type="checkbox" checked={comandos} onChange={e => setComandos(e.target.checked)} className="accent-[var(--primary)]" />
-          Mostrar comandos /
+          Mostrar comandos e avisos
         </label>
       </div>
       <p className="mb-3 text-sm text-muted-foreground">

@@ -82,7 +82,10 @@ export const modo = (m?: string) => (m ? (MODOS[m]?.nome ?? m) : '—')
 export const corModo = (m?: string) => (m ? (MODOS[m]?.cor ?? 'var(--mode-manual)') : 'var(--mode-manual)')
 
 export const palavras = (t: string) => (t.trim().match(/\S+/g) ?? []).length
-export const ehComando = (r: Registro) => /^\s*\//.test(r.prompt) || (!!r.source && r.source !== 'user' && r.source !== 'sdk')
+export const ehComando = (r: Registro) =>
+  /^\s*\//.test(r.prompt) ||
+  /^\s*<(task-notification|agent-message|system-reminder|local-command)/.test(r.prompt) ||
+  (!!r.source && r.source !== 'user' && r.source !== 'sdk')
 
 export const nomeSessao = (id: string, rs: Registro[]) =>
   rs.find(r => r.sessionTitle)?.sessionTitle ?? `Sessão ${id.slice(0, 8)}`
