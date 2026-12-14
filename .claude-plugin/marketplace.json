@@ -1,0 +1,16 @@
+{
+  "name": "agitrace",
+  "owner": {
+    "name": "AgiTrace"
+  },
+  "plugins": [
+    {
+      "name": "agitrace",
+      "source": "./",
+      "description": "Registra prompts, modelo, effort, modo e tokens de cada sessão do Claude Code e gera o relatório do programa AgiAIUsage."
+    }
+  ],
+  "metadata": {
+    "description": "Marketplace do AgiTrace: registro de uso de IA para o programa AgiAIUsage."
+  }
+}
