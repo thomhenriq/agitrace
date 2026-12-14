@@ -48,6 +48,8 @@ declare module 'claude-code' {
       atual: Shaped<Atual>
       /** Os prompts desta sessão, os mais recentes por último (até 200). */
       sessao: Shaped<Registro[]>
+      /** Se a faixa mostra as colunas de KPIs (Detalhes) ou a linha compacta. */
+      detalhes: boolean
     }
   }
 }

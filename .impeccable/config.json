@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-14T02:32:49.793Z",
+        "reason": "brief: user asked to follow the seline.com design system, whose body font is Inter, and to use the interface font for headings"
+      }
+    ]
+  }
+}

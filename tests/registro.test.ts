@@ -80,7 +80,16 @@ test('registra um prompt, desenha faixa e painel, e gera o relatório', async ($
     await painel.unmount()
 
     const faixa = await $.ui.mount({ ...FAIXA, surface } as never)
-    expect((await faixa.find({ type: 'Text', text: /AgiTrace/ }))?.text).toBe('◆ AgiTrace')
+    // Linha compacta no desenho do Ponytail: KPIs e o botão Board.
+    expect((await faixa.find({ type: 'Text', text: /tokens$/ }))?.text).toBe('1,7k tokens')
+    expect((await faixa.find({ type: 'Text', text: /cache$/ }))?.text).toBe('0% cache')
+    expect(await faixa.find({ key: 'board' })).toBeDefined()
+    if (surface === 'terminal') {
+      // Detalhes abre as colunas de KPIs; Compacto volta.
+      await faixa.press({ key: 'detalhes' })
+      expect((await faixa.find({ type: 'Text', text: /^prompt médio$/ }))?.text).toBe('prompt médio')
+      await faixa.press({ key: 'detalhes' })
+    }
     await faixa.unmount()
   }
 })

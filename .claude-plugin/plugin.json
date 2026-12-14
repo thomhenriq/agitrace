@@ -1,6 +1,6 @@
 {
   "name": "agitrace",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "AgiTrace: registra prompts, modelo, effort, modo e tokens de cada sessão do projeto e gera o relatório do programa AgiAIUsage.",
   "types": "./types/index.d.ts"
 }

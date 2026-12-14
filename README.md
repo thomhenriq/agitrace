@@ -65,22 +65,22 @@ Instalado assim, o Claude Code lê o AgiTrace direto da pasta. Depois de editar 
 Enquanto você trabalha, uma linha acima do prompt mostra o estado atual:
 
 ```
-◆ AgiTrace │ Opus 5.5 · high · Plan │ sessão 183,6k (12p) │ projeto 1,2M (87p)   [ Dashboard ↗ ]
+● Opus 5.5 · high · Plan   183,6k tokens   último 12k   12 prompts   86% cache   projeto 1,2M        Board  Detalhes
 ```
 
-Modelo, effort e modo do último prompt, os tokens da sessão e do projeto, e um botão que abre o dashboard no navegador.
+À esquerda, o modelo, o effort e o modo do último prompt (a bolinha tem a cor do modo). No meio, os KPIs da sessão. À direita, **Board** abre o dashboard no navegador na hora, e **Detalhes** abre as colunas: tokens (com barrinhas dos últimos prompts), prompts e média por prompt, tamanho médio do prompt, cache e o total do projeto. Clicar no modelo também alterna entre a linha compacta e as colunas.
 
 ### Comandos
 
 | Comando | O que faz |
 | --- | --- |
 | `/agitrace` | Abre um painel ao lado do chat com os totais e os prompts desta sessão |
-| `/agitrace-dashboard` | Gera `.agitrace/dashboard.html` e abre no navegador |
+| `/agitrace-dashboard` | Abre o dashboard (`~/.config/agitrace/dashboard.html`) no navegador |
 | `/agitrace-relatorio` | Gera `RELATORIO-AGITRACE.md` na raiz do projeto |
 
 ### O dashboard
 
-`/agitrace-dashboard`, ou o botão **Dashboard ↗**, abre uma página com tudo à vista, sem abas:
+`/agitrace-dashboard`, ou o botão **Board** da faixa, abre uma página com tudo à vista, sem abas:
 
 - **Barra lateral:** todos os projetos em que o AgiTrace já registrou algo (cada pasta é um projeto) e, dentro de cada um, as sessões. Clique num projeto ou numa sessão para ver só aquilo.
 - **Resumo:** consumo total numa frase, o palco com o Clawd de cada modelo (Fable, Opus, Sonnet e Haiku, do mais capaz ao mais ágil, cada um com seu figurino e tamanho), média por prompt, tamanho médio dos prompts, aproveitamento de cache e subagentes.
@@ -89,7 +89,7 @@ Modelo, effort e modo do último prompt, os tokens da sessão e do projeto, e um
 
 No topo dá para filtrar por período (tudo, 7 dias, 30 dias). Para ver a página sem instalar nada, abra o `exemplo.html` deste repositório, que usa dados fictícios.
 
-O dashboard é um arquivo só: dá para mandar o `.agitrace/dashboard.html` para alguém e ele abre offline.
+O dashboard é um arquivo só, `~/.config/agitrace/dashboard.html`, com todos os seus projetos. Ele é refeito a cada prompt, então o Board só abre o arquivo. Dá para mandar esse arquivo para alguém e ele abre offline.
 
 ### Exportar o relatório
 
